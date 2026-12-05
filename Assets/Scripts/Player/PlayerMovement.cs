@@ -51,18 +51,8 @@ public class PlayerMovement : MonoBehaviour
         horizontalMove = 0f;
         verticalMove = 0f;
 
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
-                horizontalMove -= 1f;
-            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
-                horizontalMove += 1f;
-
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
-                verticalMove -= 1f;
-            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
-                verticalMove += 1f;
-        }
+        horizontalMove = Input.GetAxis("Horizontal");
+        verticalMove = Input.GetAxis("Vertical");
 
         movimiento = (transform.right * horizontalMove + transform.forward * verticalMove).normalized;
         controller.Move(movimiento * currentSpeed * Time.deltaTime);

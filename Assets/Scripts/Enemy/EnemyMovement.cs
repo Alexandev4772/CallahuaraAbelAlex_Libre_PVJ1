@@ -8,7 +8,6 @@ public class BasicEnemy : MonoBehaviour
     [Header("Datos y detección")]
     [SerializeField] private EnemyStats stats;
     [SerializeField] private LayerMask playerLayer;
-    [SerializeField] private float attackRange = 2f;
 
     private NavMeshAgent agent;
     private Transform playerTarget;
@@ -43,14 +42,7 @@ public class BasicEnemy : MonoBehaviour
                     agent.isStopped = false;
                     agent.SetDestination(playerTarget.position);
                 }
-                else
-                {
-                    transform.position = Vector3.MoveTowards(
-                        transform.position,
-                        playerTarget.position,
-                        stats.velocidadEnemigo * Time.deltaTime
-                    );
-                }
+                
                 break;
 
             case EnemyState.Attack:
@@ -68,7 +60,7 @@ public class BasicEnemy : MonoBehaviour
         {
             playerTarget = hits[0].transform;
             float distance = Vector3.Distance(transform.position, playerTarget.position);
-            currentState = distance <= attackRange ? EnemyState.Attack : EnemyState.Chase;
+            currentState = distance <= stats.deteccionAtaqueEnemigo ? EnemyState.Attack : EnemyState.Chase;
         }
         else
         {
@@ -85,6 +77,6 @@ public class BasicEnemy : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, stats.deteccionRangoEnemigo);
 
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, attackRange);
+        Gizmos.DrawWireSphere(transform.position, stats.deteccionAtaqueEnemigo);
     }
 }

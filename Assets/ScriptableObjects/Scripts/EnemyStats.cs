@@ -7,4 +7,6 @@ public class EnemyStats : ScriptableObject
     public int velocidadEnemigo;
     public int dañoEnemigo;
     public int deteccionRangoEnemigo;
+    public int deteccionAtaqueEnemigo;
+    public int cadencia;
 }
