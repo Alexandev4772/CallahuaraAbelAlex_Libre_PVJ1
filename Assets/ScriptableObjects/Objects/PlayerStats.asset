@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerStats
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   vidaMaxima: 100
-  velocidad: 4
+  velocidad: 5
   jumpForce: 8
   cadencia: 0.2
   "da\xF1o": 5

@@ -77,7 +77,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (controller.isGrounded && movimientoGravitatorio.y < 0)
         {
-            movimientoGravitatorio.y = -2f;
+            movimientoGravitatorio.y = -1f;
         }
 
         movimientoGravitatorio.y += gravity * Time.deltaTime;
