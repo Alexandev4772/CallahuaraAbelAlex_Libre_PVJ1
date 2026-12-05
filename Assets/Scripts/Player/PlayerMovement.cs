@@ -1,28 +1,41 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class NewMonoBehaviourScript : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
-    private float horizontalMove;
-    private float verticalMove;
+    [Header("Datos del jugador")]
+    [SerializeField] private PlayerStats stats;
 
-    [Header("Movimiento")]
-    [SerializeField] private float velocidad = 4f;
-    [SerializeField] private float jumpForce = 8f;
+    [Header("Gravedad y Suelo")]
     [SerializeField] private float gravity = -20f;
-
-    [Header("Chequeo de Suelo (Raycast)")]
     [SerializeField] public float rayDistance = 1.3f;
     [SerializeField] public LayerMask groundLayer;
     [SerializeField] private bool isGrounded;
+
+    private float horizontalMove;
+    private float verticalMove;
+    private float currentSpeed;
+    private float currentJumpForce;
 
     private CharacterController controller;
     private Vector3 movimiento;
     private Vector3 movimientoGravitatorio;
 
-    void Start()
+    void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        if (stats != null)
+        {
+            currentSpeed = stats.velocidad;
+            currentJumpForce = stats.jumpForce;
+        }
+        else
+        {
+            Debug.LogWarning("PlayerStats no asignado en " + name + ". Usando valores por defecto.");
+            currentSpeed = 4f;
+            currentJumpForce = 8f;
+        }
     }
 
     void Update()
@@ -38,21 +51,11 @@ public class NewMonoBehaviourScript : MonoBehaviour
         horizontalMove = 0f;
         verticalMove = 0f;
 
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
-                horizontalMove -= 1f;
-            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
-                horizontalMove += 1f;
-
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed)
-                verticalMove -= 1f;
-            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed)
-                verticalMove += 1f;
-        }
+        horizontalMove = Input.GetAxis("Horizontal");
+        verticalMove = Input.GetAxis("Vertical");
 
         movimiento = (transform.right * horizontalMove + transform.forward * verticalMove).normalized;
-        controller.Move(movimiento * velocidad * Time.deltaTime);
+        controller.Move(movimiento * currentSpeed * Time.deltaTime);
     }
 
     void CheckGround()
@@ -66,7 +69,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
     {
         if (Keyboard.current != null && isGrounded && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            movimientoGravitatorio.y = jumpForce;
+            movimientoGravitatorio.y = currentJumpForce;
         }
     }
 
@@ -79,5 +82,15 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
         movimientoGravitatorio.y += gravity * Time.deltaTime;
         controller.Move(movimientoGravitatorio * Time.deltaTime);
+    }
+
+    public void SetStats(PlayerStats newStats)
+    {
+        stats = newStats;
+        if (stats != null)
+        {
+            currentSpeed = stats.velocidad;
+            currentJumpForce = stats.jumpForce;
+        }
     }
 }
