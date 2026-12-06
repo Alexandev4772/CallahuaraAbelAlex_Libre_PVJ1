@@ -1,16 +1,76 @@
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
-public class UiManager : MonoBehaviour
+public class UIManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Paneles")]
+    [SerializeField] private GameObject tutorialPanel;
+    [SerializeField] private GameObject hudPanel;
+    [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject victoryPanel;
+    [SerializeField] private GameObject gameOverPanel;
+
+    [Header("HUD")]
+    [SerializeField] private Slider healthSlider;
+
+    private void OnEnable()
     {
-        
+        if (GameManager.instance != null)
+            GameManager.instance.OnStateChanged += HandleGameStateChanged;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Start()
     {
-        
+        // Asegura suscripción si GameManager se inicializó después de OnEnable
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.OnStateChanged -= HandleGameStateChanged;
+            GameManager.instance.OnStateChanged += HandleGameStateChanged;
+            HandleGameStateChanged(GameManager.instance.CurrentState);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (GameManager.instance != null)
+            GameManager.instance.OnStateChanged -= HandleGameStateChanged;
+    }
+
+    private void HandleGameStateChanged(GameState state)
+    {
+        if (tutorialPanel != null) tutorialPanel.SetActive(state == GameState.Start);
+        if (hudPanel != null) hudPanel.SetActive(state == GameState.Playing || state == GameState.Paused);
+        if (pausePanel != null) pausePanel.SetActive(state == GameState.Paused);
+        if (victoryPanel != null) victoryPanel.SetActive(state == GameState.Victory);
+        if (gameOverPanel != null) gameOverPanel.SetActive(state == GameState.GameOver);
+    }
+
+    public void UpdateHealth(float currentHealth, float maxHealth)
+    {
+        if (healthSlider != null && maxHealth > 0f)
+            healthSlider.value = currentHealth / maxHealth;
+    }
+
+    // Conectables desde botones de la UI
+    public void OnStartOrTutorialContinueButton()
+    {
+        GameManager.instance?.StartGameplay();
+    }
+
+    public void OnResumeButton()
+    {
+        GameManager.instance?.SetState(GameState.Playing);
+    }
+
+    public void OnRestartButton()
+    {
+        GameManager.instance?.RestartLevel();
+    }
+
+    public void OnVolverButton()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MenuPrincipal");
     }
 }
