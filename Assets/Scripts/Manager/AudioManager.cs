@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
@@ -32,15 +33,23 @@ public class AudioManager : MonoBehaviour
         }
 
         DontDestroyOnLoad(gameObject);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        RegisterUIListeners();
+    }
 
-        if (volumeBackground != null)
-            volumeBackground.onValueChanged.AddListener(ChangeVolumenBackground);
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            RemoveUIListeners();
+        }
+    }
 
-        if (volumeFx != null)
-            volumeFx.onValueChanged.AddListener(ChangeVolumenFx);
-
-        if (mute != null)
-            mute.onValueChanged.AddListener(OnMuteToggleChanged);
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RefreshUIReferences();
+        Load();
     }
 
     public void Start()
@@ -54,7 +63,58 @@ public class AudioManager : MonoBehaviour
         if (!PlayerPrefs.HasKey(MuteKey))
             PlayerPrefs.SetInt(MuteKey, 0);
 
+        RefreshUIReferences();
         Load();
+    }
+
+    private void RegisterUIListeners()
+    {
+        if (volumeBackground != null)
+            volumeBackground.onValueChanged.AddListener(ChangeVolumenBackground);
+
+        if (volumeFx != null)
+            volumeFx.onValueChanged.AddListener(ChangeVolumenFx);
+
+        if (mute != null)
+            mute.onValueChanged.AddListener(OnMuteToggleChanged);
+    }
+
+    private void RemoveUIListeners()
+    {
+        if (volumeBackground != null)
+            volumeBackground.onValueChanged.RemoveListener(ChangeVolumenBackground);
+
+        if (volumeFx != null)
+            volumeFx.onValueChanged.RemoveListener(ChangeVolumenFx);
+
+        if (mute != null)
+            mute.onValueChanged.RemoveListener(OnMuteToggleChanged);
+    }
+
+    private void RefreshUIReferences()
+    {
+        RemoveUIListeners();
+
+        // Busca los controles de la escena actual si quedaron destruidos o sin asignar
+        if (volumeBackground == null)
+        {
+            GameObject bgObj = GameObject.Find("BackgroundSlider");
+            if (bgObj != null) volumeBackground = bgObj.GetComponent<Slider>();
+        }
+
+        if (volumeFx == null)
+        {
+            GameObject fxObj = GameObject.Find("FxSlider");
+            if (fxObj != null) volumeFx = fxObj.GetComponent<Slider>();
+        }
+
+        if (mute == null)
+        {
+            GameObject muteObj = GameObject.Find("MuteToogle");
+            if (muteObj != null) mute = muteObj.GetComponent<Toggle>();
+        }
+
+        RegisterUIListeners();
     }
 
     private void OnMuteToggleChanged(bool muted)

@@ -52,12 +52,6 @@ public class UIManager : MonoBehaviour
             healthSlider.value = currentHealth / maxHealth;
     }
 
-    // Conectables desde botones de la UI
-    public void OnStartOrTutorialContinueButton()
-    {
-        GameManager.instance?.StartGameplay();
-    }
-
     public void OnResumeButton()
     {
         GameManager.instance?.SetState(GameState.Playing);
