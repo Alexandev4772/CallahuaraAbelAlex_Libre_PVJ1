@@ -42,7 +42,6 @@ public class BasicEnemy : MonoBehaviour
                     agent.isStopped = false;
                     agent.SetDestination(playerTarget.position);
                 }
-                
                 break;
 
             case EnemyState.Attack:
