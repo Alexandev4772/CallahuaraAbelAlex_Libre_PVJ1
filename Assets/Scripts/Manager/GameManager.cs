@@ -15,9 +15,16 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance { get; private set; }
 
+    [Header("Enemigos generados")]
+    [SerializeField] private GameObject[] enemyPrefabsArray = Array.Empty<GameObject>();
+
     public event Action<GameState> OnStateChanged;
 
     public GameState CurrentState { get; private set; }
+    public GameObject[] EnemyPrefabsArray => enemyPrefabsArray;
+
+    private EnemySpawner spawner;
+    private bool spawnerFinished;
 
     private void Awake()
     {
@@ -49,6 +56,50 @@ public class GameManager : MonoBehaviour
             {
                 SetState(GameState.Playing);
             }
+        }
+    }
+
+    public void RegisterEnemySpawner(EnemySpawner enemySpawner)
+    {
+        spawner = enemySpawner;
+        spawnerFinished = false;
+    }
+
+    public void SetEnemyArray(GameObject[] enemies, bool isFinished = false)
+    {
+        enemyPrefabsArray = enemies ?? Array.Empty<GameObject>();
+        if (isFinished)
+            spawnerFinished = true;
+
+        CheckVictoryCondition();
+    }
+
+    public void NotifyEnemyEliminated(GameObject eliminatedEnemy, GameObject[] enemies)
+    {
+        enemyPrefabsArray = enemies ?? Array.Empty<GameObject>();
+        CheckVictoryCondition();
+    }
+
+    private void CheckVictoryCondition()
+    {
+        if (CurrentState != GameState.Playing || !spawnerFinished)
+            return;
+
+        int aliveCount = 0;
+        for (int i = 0; i < enemyPrefabsArray.Length; i++)
+        {
+            GameObject enemy = enemyPrefabsArray[i];
+            if (enemy != null && enemy.activeInHierarchy)
+            {
+                bool isDead = HealthSystem.instance != null && HealthSystem.instance.IsDead(enemy);
+                if (!isDead)
+                    aliveCount++;
+            }
+        }
+
+        if (aliveCount <= 0)
+        {
+            TriggerVictory();
         }
     }
 
@@ -90,6 +141,7 @@ public class GameManager : MonoBehaviour
                 Time.timeScale = 0f;
                 SetCursorState(unlocked: true);
                 break;
+
             case GameState.Victory:
             case GameState.GameOver:
                 Time.timeScale = 0f;

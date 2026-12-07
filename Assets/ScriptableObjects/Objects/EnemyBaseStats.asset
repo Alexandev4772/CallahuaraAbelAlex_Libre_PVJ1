@@ -16,5 +16,5 @@ MonoBehaviour:
   velocidadEnemigo: 4
   "da\xF1oEnemigo": 2
   deteccionRangoEnemigo: 8
-  deteccionAtaqueEnemigo: 3
-  cadencia: 1
+  deteccionAtaqueEnemigo: 2
+  cadencia: 0

@@ -127,9 +127,21 @@ public class HealthSystem : MonoBehaviour
     {
         if (attacker == null || target == null) return;
         if (!entities.TryGetValue(attacker, out var attackerData) || attackerData.IsDead) return;
+        if (!entities.TryGetValue(target, out var targetData) || targetData.IsDead) return;
 
         int damage = Mathf.RoundToInt(attackerData.attackDamage);
+        int healthBefore = targetData.currentHealth;
+
         TakeDamage(target, damage);
+
+        if (entities.TryGetValue(target, out var updatedData))
+        {
+            Debug.Log($"[HealthSystem] {attacker.name} infligió {damage} de daño a {target.name}. Vida: {updatedData.currentHealth}/{updatedData.maxHealth} (antes: {healthBefore}).");
+        }
+        else
+        {
+            Debug.Log($"[HealthSystem] {attacker.name} infligió {damage} de daño a {target.name}. Objetivo muerto. (antes: {healthBefore}).");
+        }
     }
 
     public bool IsDead(GameObject target)
