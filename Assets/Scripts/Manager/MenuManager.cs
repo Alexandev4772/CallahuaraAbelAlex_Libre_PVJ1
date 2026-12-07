@@ -8,7 +8,7 @@ public class MenuManager : MonoBehaviour
     public GameObject optionMenu;
     public Scene primerNivel;
 
-    public void Awake()
+    public void Start()
     {
         OpenMainMenu();
     }

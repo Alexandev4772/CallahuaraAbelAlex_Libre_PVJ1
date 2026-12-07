@@ -18,6 +18,8 @@ public class UIManager : MonoBehaviour
     {
         if (GameManager.instance != null)
             GameManager.instance.OnStateChanged += HandleGameStateChanged;
+        if (HealthSystem.instance != null)
+            HealthSystem.instance.OnPlayerHealthChanged += HandlePlayerHealthChanged;
     }
 
     private void Start()
@@ -35,12 +37,20 @@ public class UIManager : MonoBehaviour
     {
         if (GameManager.instance != null)
             GameManager.instance.OnStateChanged -= HandleGameStateChanged;
+        if (HealthSystem.instance != null)
+            HealthSystem.instance.OnPlayerHealthChanged -= HandlePlayerHealthChanged;
+    }
+
+    private void HandlePlayerHealthChanged(int current, int max)
+    {
+        if (healthSlider != null && max > 0)
+            healthSlider.value = (float)current / max;
     }
 
     private void HandleGameStateChanged(GameState state)
     {
         if (tutorialPanel != null) tutorialPanel.SetActive(state == GameState.Start);
-        if (hudPanel != null) hudPanel.SetActive(state == GameState.Playing || state == GameState.Paused);
+        if (hudPanel != null) hudPanel.SetActive(state == GameState.Playing);
         if (pausePanel != null) pausePanel.SetActive(state == GameState.Paused);
         if (victoryPanel != null) victoryPanel.SetActive(state == GameState.Victory);
         if (gameOverPanel != null) gameOverPanel.SetActive(state == GameState.GameOver);
@@ -50,12 +60,6 @@ public class UIManager : MonoBehaviour
     {
         if (healthSlider != null && maxHealth > 0f)
             healthSlider.value = currentHealth / maxHealth;
-    }
-
-    // Conectables desde botones de la UI
-    public void OnStartOrTutorialContinueButton()
-    {
-        GameManager.instance?.StartGameplay();
     }
 
     public void OnResumeButton()

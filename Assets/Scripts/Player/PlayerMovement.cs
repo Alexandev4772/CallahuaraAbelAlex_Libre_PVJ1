@@ -5,6 +5,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Datos del jugador")]
     [SerializeField] private PlayerStats stats;
+    [SerializeField] private ActualStats actualStats;
 
     [Header("Gravedad y Suelo")]
     [SerializeField] private float gravity = -20f;
@@ -12,50 +13,74 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] public LayerMask groundLayer;
     [SerializeField] private bool isGrounded;
 
+    [Header("Animación")]
+    [SerializeField] private Animator animator;
+
     private float horizontalMove;
     private float verticalMove;
-    private float currentSpeed;
-    private float currentJumpForce;
 
     private CharacterController controller;
+    private PlayerAttack playerAttack;
     private Vector3 movimiento;
     private Vector3 movimientoGravitatorio;
+
+    private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        playerAttack = GetComponent<PlayerAttack>();
 
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+    }
+
+    void Start()
+    {
         if (stats != null)
         {
-            currentSpeed = stats.velocidad;
-            currentJumpForce = stats.jumpForce;
-        }
-        else
-        {
-            Debug.LogWarning("PlayerStats no asignado en " + name + ". Usando valores por defecto.");
-            currentSpeed = 4f;
-            currentJumpForce = 8f;
+            HealthSystem.instance?.RegisterPlayer(gameObject, stats, actualStats);
         }
     }
 
     void Update()
     {
+        if (HealthSystem.instance != null && HealthSystem.instance.IsDead(gameObject))
+            return;
+
+        if (GameManager.instance != null && GameManager.instance.CurrentState != GameState.Playing)
+            return;
+
         CheckGround();
         Move();
         Jump();
         Gravedad();
     }
 
+    public void RegisterAttack(PlayerAttack attack)
+    {
+        playerAttack = attack;
+        if (playerAttack != null && stats != null)
+            playerAttack.SetStats(stats);
+    }
     void Move()
     {
-        horizontalMove = 0f;
-        verticalMove = 0f;
+        if (stats == null) return;
 
         horizontalMove = Input.GetAxis("Horizontal");
         verticalMove = Input.GetAxis("Vertical");
 
         movimiento = (transform.right * horizontalMove + transform.forward * verticalMove).normalized;
-        controller.Move(movimiento * currentSpeed * Time.deltaTime);
+        if (controller != null && controller.enabled)
+        {
+            controller.Move(movimiento * stats.velocidad * Time.deltaTime);
+        }
+
+        if (animator != null)
+        {
+            bool isRunning = movimiento.sqrMagnitude > 0.01f;
+            animator.SetBool(IsRunningHash, isRunning);
+        }
     }
 
     void CheckGround()
@@ -67,14 +92,18 @@ public class PlayerMovement : MonoBehaviour
 
     void Jump()
     {
+        if (stats == null) return;
+
         if (Keyboard.current != null && isGrounded && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            movimientoGravitatorio.y = currentJumpForce;
+            movimientoGravitatorio.y = stats.jumpForce;
         }
     }
 
     void Gravedad()
     {
+        if (controller == null || !controller.enabled) return;
+
         if (controller.isGrounded && movimientoGravitatorio.y < 0)
         {
             movimientoGravitatorio.y = -1f;
@@ -87,10 +116,7 @@ public class PlayerMovement : MonoBehaviour
     public void SetStats(PlayerStats newStats)
     {
         stats = newStats;
-        if (stats != null)
-        {
-            currentSpeed = stats.velocidad;
-            currentJumpForce = stats.jumpForce;
-        }
+        if (playerAttack != null)
+            playerAttack.SetStats(newStats);
     }
 }

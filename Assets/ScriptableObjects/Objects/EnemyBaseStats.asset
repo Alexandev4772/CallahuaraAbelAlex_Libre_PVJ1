@@ -15,6 +15,6 @@ MonoBehaviour:
   vidaMaximaEnemigo: 20
   velocidadEnemigo: 4
   "da\xF1oEnemigo": 2
-  deteccionRangoEnemigo: 7
-  deteccionAtaqueEnemigo: 2
+  deteccionRangoEnemigo: 8
+  deteccionAtaqueEnemigo: 3
   cadencia: 1
