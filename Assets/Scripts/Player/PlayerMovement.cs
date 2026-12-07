@@ -63,6 +63,7 @@ public class PlayerMovement : MonoBehaviour
         if (playerAttack != null && stats != null)
             playerAttack.SetStats(stats);
     }
+
     void Move()
     {
         if (stats == null) return;
@@ -118,5 +119,26 @@ public class PlayerMovement : MonoBehaviour
         stats = newStats;
         if (playerAttack != null)
             playerAttack.SetStats(newStats);
+    }
+
+
+    private void OnDrawGizmos()
+    {
+        Vector3 origin = transform.position;
+
+        // Raycast de suelo (mismo origen, dirección y distancia que CheckGround)
+        Gizmos.color = isGrounded ? Color.green : Color.red;
+        Gizmos.DrawLine(origin, origin + Vector3.down * rayDistance);
+        Gizmos.DrawWireSphere(origin + Vector3.down * rayDistance, 0.08f);
+
+        // Origen del raycast
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origin, 0.1f);
+
+        // Dirección de movimiento (forward / right)
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawRay(origin + Vector3.up * 0.1f, transform.forward * 1.5f);
+        Gizmos.color = Color.magenta;
+        Gizmos.DrawRay(origin + Vector3.up * 0.1f, transform.right * 1.5f);
     }
 }

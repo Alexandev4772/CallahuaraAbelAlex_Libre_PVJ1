@@ -65,4 +65,25 @@ public class EnemyAttack : MonoBehaviour
         var info = animator.GetCurrentAnimatorStateInfo(0);
         return info.IsName("Attack") || info.IsName("Ataque");
     }
+
+    private void OnDrawGizmos()
+    {
+        if (stats == null) return;
+
+        Vector3 origin = transform.position;
+
+        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.25f);
+        Gizmos.DrawSphere(origin, stats.deteccionAtaqueEnemigo);
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(origin, stats.deteccionAtaqueEnemigo);
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawRay(origin + Vector3.up * 0.5f, transform.forward * stats.deteccionAtaqueEnemigo);
+
+        if (Application.isPlaying)
+        {
+            Gizmos.color = IsAttackLocked ? Color.red : Color.green;
+            Gizmos.DrawWireCube(origin + Vector3.up * 2f, Vector3.one * 0.2f);
+        }
+    }
 }

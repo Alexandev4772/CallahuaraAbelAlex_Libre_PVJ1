@@ -31,6 +31,11 @@ public class UIManager : MonoBehaviour
             GameManager.instance.OnStateChanged += HandleGameStateChanged;
             HandleGameStateChanged(GameManager.instance.CurrentState);
         }
+        if (HealthSystem.instance != null)
+        {
+            HealthSystem.instance.OnPlayerHealthChanged -= HandlePlayerHealthChanged;
+            HealthSystem.instance.OnPlayerHealthChanged += HandlePlayerHealthChanged;
+        }
     }
 
     private void OnDisable()

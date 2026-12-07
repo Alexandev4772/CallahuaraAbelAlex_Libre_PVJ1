@@ -141,4 +141,38 @@ public class EnemyMovement : MonoBehaviour
         if (animator != null)
             animator.SetBool(IsChasingHash, value);
     }
+
+    private void OnDrawGizmos()
+    {
+        if (stats == null) return;
+
+        Vector3 origin = transform.position;
+
+        Gizmos.color = new Color(1f, 0.8f, 0f, 0.15f);
+        Gizmos.DrawSphere(origin, stats.deteccionRangoEnemigo);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origin, stats.deteccionRangoEnemigo);
+
+        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.25f);
+        Gizmos.DrawSphere(origin, stats.deteccionAtaqueEnemigo);
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(origin, stats.deteccionAtaqueEnemigo);
+
+        if (playerTarget != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(origin, playerTarget.position);
+        }
+
+        if (Application.isPlaying && agent != null && agent.hasPath)
+        {
+            Gizmos.color = Color.green;
+            var corners = agent.path.corners;
+            for (int i = 0; i < corners.Length - 1; i++)
+                Gizmos.DrawLine(corners[i], corners[i + 1]);
+        }
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawRay(origin + Vector3.up * 0.5f, transform.forward * 2f);
+    }
 }

@@ -24,7 +24,7 @@ public class HealthSystem : MonoBehaviour
 
     public event Action<int, int> OnPlayerHealthChanged;
     public event Action<GameObject, int, int> OnEntityHealthChanged;
-    public event Action<GameObject, bool> OnEntityDied; // (objeto, esJugador)
+    public event Action<GameObject, bool> OnEntityDied;
 
     private void Awake()
     {
@@ -91,14 +91,7 @@ public class HealthSystem : MonoBehaviour
         if (target == null || amount <= 0) return;
         if (!entities.TryGetValue(target, out var data) || data.IsDead) return;
 
-        int previousHealth = data.currentHealth;
         data.currentHealth = Mathf.Max(0, data.currentHealth - amount);
-        int appliedChange = data.currentHealth - previousHealth;
-
-        if (appliedChange != 0)
-        {
-            Debug.Log($"[HealthSystem.TakeDamage] Objeto: {target.name} | Cantidad recibida: {appliedChange} | Vida actual: {data.currentHealth} | Frame: {Time.frameCount} | t={Time.time:F2}\n{Environment.StackTrace}");
-        }
 
         if (data.isPlayer)
         {
@@ -119,14 +112,7 @@ public class HealthSystem : MonoBehaviour
         if (target == null || amount <= 0) return;
         if (!entities.TryGetValue(target, out var data) || data.IsDead) return;
 
-        int previousHealth = data.currentHealth;
         data.currentHealth = Mathf.Min(data.maxHealth, data.currentHealth + amount);
-        int appliedChange = data.currentHealth - previousHealth;
-
-        if (appliedChange != 0)
-        {
-            Debug.Log($"[HealthSystem.Heal] Objeto: {target.name} | Cantidad recibida: +{appliedChange} | Vida actual: {data.currentHealth} | Frame: {Time.frameCount} | t={Time.time:F2}");
-        }
 
         if (data.isPlayer)
         {

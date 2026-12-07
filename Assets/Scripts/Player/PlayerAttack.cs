@@ -87,4 +87,29 @@ public class PlayerAttack : MonoBehaviour
     {
         stats = newStats;
     }
+
+    private Vector3 GetAttackCenter()
+    {
+        return transform.position + transform.forward * (attackRange * 0.5f) + Vector3.up * 1.1f;
+    }
+
+    private void OnDrawGizmos()
+    {
+        Vector3 center = GetAttackCenter();
+
+        Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.35f);
+        Gizmos.DrawSphere(center, attackRadius);
+
+        Gizmos.color = new Color(1f, 0.4f, 0.1f, 1f);
+        Gizmos.DrawWireSphere(center, attackRadius);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(transform.position, transform.position + transform.forward * attackRange);
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawRay(transform.position + Vector3.up * 1.1f, transform.forward * attackRange);
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(transform.position, 0.15f);
+    }
 }
