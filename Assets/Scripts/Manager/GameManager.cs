@@ -52,11 +52,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void StartGameplay()
-    {
-        SetState(GameState.Playing);
-    }
-
     public void TriggerVictory()
     {
         if (CurrentState != GameState.Playing) return;
