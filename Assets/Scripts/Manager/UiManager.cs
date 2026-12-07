@@ -12,14 +12,13 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject gameOverPanel;
 
     [Header("HUD")]
-    [SerializeField] private HealthSystem playerHealth;
     [SerializeField] private Slider healthSlider;
 
     private void OnEnable()
     {
         if (GameManager.instance != null)
             GameManager.instance.OnStateChanged += HandleGameStateChanged;
-        if (playerHealth != null)
+        if (HealthSystem.instance != null)
             HealthSystem.instance.OnPlayerHealthChanged += HandlePlayerHealthChanged;
     }
 
@@ -38,7 +37,7 @@ public class UIManager : MonoBehaviour
     {
         if (GameManager.instance != null)
             GameManager.instance.OnStateChanged -= HandleGameStateChanged;
-        if (playerHealth != null)
+        if (HealthSystem.instance != null)
             HealthSystem.instance.OnPlayerHealthChanged -= HandlePlayerHealthChanged;
     }
 
