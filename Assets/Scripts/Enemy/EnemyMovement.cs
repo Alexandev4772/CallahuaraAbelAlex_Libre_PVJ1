@@ -12,15 +12,22 @@ public class BasicEnemy : MonoBehaviour
 
     [Header("Animación")]
     [SerializeField] private Animator animator;
+    [SerializeField] private float attackAnimDuration = 0.8f;
+
+    [Header("Rotación de ataque")]
+    [SerializeField] private float rotationSpeed = 25f;
 
     private NavMeshAgent agent;
     private Transform playerTarget;
     private EnemyState currentState = EnemyState.Patrol;
     private EnemyState previousState;
     private float attackTimer;
+    private float attackLockTimer;
 
     private static readonly int IsChasingHash = Animator.StringToHash("IsChasing");
     private static readonly int AttackTriggerHash = Animator.StringToHash("Attack");
+
+    private bool IsAttackLocked => attackLockTimer > 0f;
 
     private void Awake()
     {
@@ -53,7 +60,17 @@ public class BasicEnemy : MonoBehaviour
         if (attackTimer > 0f)
             attackTimer -= Time.deltaTime;
 
-        DetectPlayer();
+        if (attackLockTimer > 0f)
+            attackLockTimer -= Time.deltaTime;
+
+        if (!IsAttackLocked)
+        {
+            DetectPlayer();
+        }
+        else
+        {
+            currentState = EnemyState.Attack;
+        }
 
         if (currentState != previousState)
         {
@@ -77,9 +94,32 @@ public class BasicEnemy : MonoBehaviour
                 break;
 
             case EnemyState.Attack:
-                if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+                if (agent != null && agent.isOnNavMesh)
+                {
+                    agent.isStopped = true;
+                    agent.velocity = Vector3.zero;
+                }
+                FaceTarget();
                 TryAttackPlayer();
                 break;
+        }
+    }
+
+    private void FaceTarget()
+    {
+        if (playerTarget == null) return;
+
+        Vector3 direction = playerTarget.position - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRotation,
+                rotationSpeed * 100f * Time.deltaTime
+            );
         }
     }
 
@@ -118,6 +158,7 @@ public class BasicEnemy : MonoBehaviour
 
         float cooldown = stats.cadencia > 0 ? 1f / stats.cadencia : 1f;
         attackTimer = cooldown;
+        attackLockTimer = Mathf.Max(0.05f, attackAnimDuration);
 
         if (animator != null)
             animator.SetTrigger(AttackTriggerHash);

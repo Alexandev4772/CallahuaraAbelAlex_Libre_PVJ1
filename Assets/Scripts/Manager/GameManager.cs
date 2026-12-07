@@ -73,12 +73,11 @@ public class GameManager : MonoBehaviour
     public void SetState(GameState newState)
     {
         CurrentState = newState;
-        Debug.Log($"Estado actual: {CurrentState}");
 
         switch (CurrentState)
         {
             case GameState.Start:
-                Time.timeScale = 1f;
+                Time.timeScale = 0f;
                 SetCursorState(unlocked: true);
                 break;
 
@@ -88,6 +87,9 @@ public class GameManager : MonoBehaviour
                 break;
 
             case GameState.Paused:
+                Time.timeScale = 0f;
+                SetCursorState(unlocked: true);
+                break;
             case GameState.Victory:
             case GameState.GameOver:
                 Time.timeScale = 0f;
