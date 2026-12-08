@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: PlayerStats
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
   vidaMaxima: 100
-  velocidad: 5
+  velocidad: 8
   jumpForce: 8
-  cadencia: 0.2
+  cadencia: 1.2
   "da\xF1o": 5
+  attackClip: {fileID: 8300000, guid: 65a29aaedc438fe4890a11ba94c45e80, type: 3}
+  jumpClip: {fileID: 8300000, guid: 46b9b13dc79eb4345a41a45d02c9dd3c, type: 3}

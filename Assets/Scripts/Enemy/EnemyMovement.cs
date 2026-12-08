@@ -13,6 +13,9 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private float rotationSpeed = 25f;
 
+    [Header("Feedback Visual")]
+    [SerializeField] private SpriteRenderer alertSpriteRenderer;
+
     private NavMeshAgent agent;
     private EnemyAttack enemyAttack;
     private Transform playerTarget;
@@ -32,6 +35,8 @@ public class EnemyMovement : MonoBehaviour
 
         if (agent != null && stats != null)
             agent.speed = stats.velocidadEnemigo;
+
+        SetAlertVisible(false);
     }
 
     private void Start()
@@ -43,12 +48,24 @@ public class EnemyMovement : MonoBehaviour
     private void Update()
     {
         if (HealthSystem.instance != null && HealthSystem.instance.IsDead(gameObject))
+        {
+            SetAlertVisible(false);
             return;
+        }
+
+        if (GameManager.instance != null && GameManager.instance.CurrentState != GameState.Playing)
+        {
+            StopAgent();
+            SetChasing(false);
+            SetAlertVisible(false);
+            return;
+        }
 
         if (enemyAttack != null && enemyAttack.IsAttackLocked)
         {
             StopAgent();
             SetChasing(false);
+            SetAlertVisible(true);
             return;
         }
 
@@ -62,11 +79,21 @@ public class EnemyMovement : MonoBehaviour
                 agent.SetDestination(playerTarget.position);
             }
             SetChasing(true);
+            SetAlertVisible(true);
         }
         else
         {
             StopAgent();
             SetChasing(false);
+            SetAlertVisible(false);
+        }
+    }
+
+    private void SetAlertVisible(bool visible)
+    {
+        if (alertSpriteRenderer != null && alertSpriteRenderer.enabled != visible)
+        {
+            alertSpriteRenderer.enabled = visible;
         }
     }
 
@@ -140,5 +167,39 @@ public class EnemyMovement : MonoBehaviour
     {
         if (animator != null)
             animator.SetBool(IsChasingHash, value);
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (stats == null) return;
+
+        Vector3 origin = transform.position;
+
+        Gizmos.color = new Color(1f, 0.8f, 0f, 0.15f);
+        Gizmos.DrawSphere(origin, stats.deteccionRangoEnemigo);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(origin, stats.deteccionRangoEnemigo);
+
+        Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.25f);
+        Gizmos.DrawSphere(origin, stats.deteccionAtaqueEnemigo);
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(origin, stats.deteccionAtaqueEnemigo);
+
+        if (playerTarget != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(origin, playerTarget.position);
+        }
+
+        if (Application.isPlaying && agent != null && agent.hasPath)
+        {
+            Gizmos.color = Color.green;
+            var corners = agent.path.corners;
+            for (int i = 0; i < corners.Length - 1; i++)
+                Gizmos.DrawLine(corners[i], corners[i + 1]);
+        }
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawRay(origin + Vector3.up * 0.5f, transform.forward * 2f);
     }
 }

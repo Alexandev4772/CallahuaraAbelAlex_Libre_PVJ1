@@ -10,6 +10,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject victoryPanel;
     [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private GameObject configPanel;
 
     [Header("HUD")]
     [SerializeField] private Slider healthSlider;
@@ -31,6 +32,11 @@ public class UIManager : MonoBehaviour
             GameManager.instance.OnStateChanged += HandleGameStateChanged;
             HandleGameStateChanged(GameManager.instance.CurrentState);
         }
+        if (HealthSystem.instance != null)
+        {
+            HealthSystem.instance.OnPlayerHealthChanged -= HandlePlayerHealthChanged;
+            HealthSystem.instance.OnPlayerHealthChanged += HandlePlayerHealthChanged;
+        }
     }
 
     private void OnDisable()
@@ -49,7 +55,12 @@ public class UIManager : MonoBehaviour
 
     private void HandleGameStateChanged(GameState state)
     {
-        if (tutorialPanel != null) tutorialPanel.SetActive(state == GameState.Start);
+        if (tutorialPanel != null)
+        {
+            bool showTutorial = SceneManager.GetActiveScene().name == "Level01" && state == GameState.Start;
+            tutorialPanel.SetActive(showTutorial);
+        }
+
         if (hudPanel != null) hudPanel.SetActive(state == GameState.Playing);
         if (pausePanel != null) pausePanel.SetActive(state == GameState.Paused);
         if (victoryPanel != null) victoryPanel.SetActive(state == GameState.Victory);
@@ -76,5 +87,22 @@ public class UIManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("MenuPrincipal");
+    }
+
+    public void OnConfigButton()
+    {
+        pausePanel.SetActive(false);
+        configPanel.SetActive(true);
+    }
+
+    public void OnVolverButton2()
+    {
+        configPanel.SetActive(false);
+        pausePanel.SetActive(true);
+    }
+
+    public void OnVictoryButton()
+    {
+        SceneManager.LoadScene("Level02");
     }
 }

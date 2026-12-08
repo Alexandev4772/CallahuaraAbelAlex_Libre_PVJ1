@@ -16,5 +16,6 @@ MonoBehaviour:
   velocidadEnemigo: 4
   "da\xF1oEnemigo": 2
   deteccionRangoEnemigo: 8
-  deteccionAtaqueEnemigo: 3
-  cadencia: 1
+  deteccionAtaqueEnemigo: 2
+  cadencia: 0
+  attackClip: {fileID: 8300000, guid: 3600962a673a6f24b9f9012fd8b6b0be, type: 3}

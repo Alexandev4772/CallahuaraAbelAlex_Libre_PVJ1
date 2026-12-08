@@ -51,6 +51,8 @@ public class PlayerAttack : MonoBehaviour
         if (animator != null)
             animator.SetTrigger(AttackTriggerHash);
 
+        ActionManager.instance?.RaisePlayerAttack(gameObject, stats.attackClip);
+
         if (!IsInAttackState())
         {
             DealDamageInFront();
@@ -60,7 +62,7 @@ public class PlayerAttack : MonoBehaviour
     private void DealDamageInFront()
     {
         hitTargets.Clear();
-        Vector3 center = transform.position + transform.forward * (attackRange * 0.5f) + Vector3.up * 1.1f;
+        Vector3 center = GetAttackCenter();
 
         Collider[] hits = Physics.OverlapSphere(center, attackRadius, enemyLayer, QueryTriggerInteraction.Collide);
         for (int i = 0; i < hits.Length; i++)
@@ -86,5 +88,30 @@ public class PlayerAttack : MonoBehaviour
     public void SetStats(PlayerStats newStats)
     {
         stats = newStats;
+    }
+
+    private Vector3 GetAttackCenter()
+    {
+        return transform.position + transform.forward * (attackRange * 0.5f) + Vector3.up * 1.1f;
+    }
+
+    private void OnDrawGizmos()
+    {
+        Vector3 center = GetAttackCenter();
+
+        Gizmos.color = new Color(1f, 0.4f, 0.1f, 0.35f);
+        Gizmos.DrawSphere(center, attackRadius);
+
+        Gizmos.color = new Color(1f, 0.4f, 0.1f, 1f);
+        Gizmos.DrawWireSphere(center, attackRadius);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawLine(transform.position, transform.position + transform.forward * attackRange);
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawRay(transform.position + Vector3.up * 1.1f, transform.forward * attackRange);
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireSphere(transform.position, 0.15f);
     }
 }
