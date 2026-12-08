@@ -32,6 +32,6 @@ public class MenuManager : MonoBehaviour
 
     public void PlayGame()
     {
-        SceneManager.LoadScene("EscenaPrueba");
+        SceneManager.LoadScene("Level01");
     }
 }

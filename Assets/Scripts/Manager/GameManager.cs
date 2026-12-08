@@ -41,7 +41,8 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        SetState(GameState.Start);
+        bool isFirstLevel = SceneManager.GetActiveScene().name == "Level01";
+        SetState(isFirstLevel ? GameState.Start : GameState.Playing);
     }
 
     private void Update()
@@ -143,6 +144,9 @@ public class GameManager : MonoBehaviour
                 break;
 
             case GameState.Victory:
+                Time.timeScale = 0f;
+                SetCursorState(unlocked: true);
+                break;
             case GameState.GameOver:
                 Time.timeScale = 0f;
                 SetCursorState(unlocked: true);

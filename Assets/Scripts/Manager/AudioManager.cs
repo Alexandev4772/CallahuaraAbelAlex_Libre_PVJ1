@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
@@ -9,8 +10,17 @@ public class AudioManager : MonoBehaviour
     public Slider volumeBackground;
     public Slider volumeFx;
     public Toggle mute;
+
+    [Header("Nombres de controles en escena (opcional)")]
+    [SerializeField] private string backgroundSliderName = "BackgroundSlider";
+    [SerializeField] private string fxSliderName = "FxSlider";
+    [SerializeField] private string muteToggleName = "MuteToogle";
+
+    [Header("Audio")]
     public AudioSource click;
+    public AudioSource fxSource;
     public AudioMixer mixer;
+
     public static AudioManager instance { get; private set; }
 
     private const string MusicVolumeKey = "musicVolume";
@@ -34,7 +44,18 @@ public class AudioManager : MonoBehaviour
 
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnEnable()
+    {
+        SubscribeActionEvents();
         RegisterUIListeners();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeActionEvents();
+        RemoveUIListeners();
     }
 
     private void OnDestroy()
@@ -43,12 +64,56 @@ public class AudioManager : MonoBehaviour
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             RemoveUIListeners();
+            UnsubscribeActionEvents();
+        }
+    }
+
+    private void SubscribeActionEvents()
+    {
+        if (ActionManager.instance == null) return;
+
+        ActionManager.instance.OnPlayerAttack -= HandleActionSound;
+        ActionManager.instance.OnPlayerJump -= HandleActionSound;
+        ActionManager.instance.OnEnemyAttack -= HandleActionSound;
+
+        ActionManager.instance.OnPlayerAttack += HandleActionSound;
+        ActionManager.instance.OnPlayerJump += HandleActionSound;
+        ActionManager.instance.OnEnemyAttack += HandleActionSound;
+    }
+
+    private void UnsubscribeActionEvents()
+    {
+        if (ActionManager.instance == null) return;
+
+        ActionManager.instance.OnPlayerAttack -= HandleActionSound;
+        ActionManager.instance.OnPlayerJump -= HandleActionSound;
+        ActionManager.instance.OnEnemyAttack -= HandleActionSound;
+    }
+
+    private void HandleActionSound(GameObject actor, AudioClip clip)
+    {
+        if (clip == null) return;
+
+        if (fxSource != null)
+        {
+            fxSource.PlayOneShot(clip);
+        }
+        else if (click != null)
+        {
+            click.PlayOneShot(clip);
         }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        RefreshUIReferences();
+        StartCoroutine(ReconnectAfterSceneLoad());
+    }
+
+    private IEnumerator ReconnectAfterSceneLoad()
+    {
+        yield return null;
+        SubscribeActionEvents();
+        ReconnectSettingsUI();
         Load();
     }
 
@@ -63,12 +128,53 @@ public class AudioManager : MonoBehaviour
         if (!PlayerPrefs.HasKey(MuteKey))
             PlayerPrefs.SetInt(MuteKey, 0);
 
-        RefreshUIReferences();
+        SubscribeActionEvents();
+        ReconnectSettingsUI();
         Load();
+    }
+
+    public void ReconnectSettingsUI()
+    {
+        RemoveUIListeners();
+
+        // Limpia referencias destruidas al cambiar de escena
+        if (volumeBackground == null) volumeBackground = null;
+        if (volumeFx == null) volumeFx = null;
+        if (mute == null) mute = null;
+
+        if (volumeBackground == null)
+            volumeBackground = FindComponentByName<Slider>(backgroundSliderName);
+
+        if (volumeFx == null)
+            volumeFx = FindComponentByName<Slider>(fxSliderName);
+
+        if (mute == null)
+            mute = FindComponentByName<Toggle>(muteToggleName);
+
+        RegisterUIListeners();
+    }
+
+    private T FindComponentByName<T>(string targetName) where T : Component
+    {
+        if (string.IsNullOrEmpty(targetName)) return null;
+
+        T[] allComponents = Resources.FindObjectsOfTypeAll<T>();
+        for (int i = 0; i < allComponents.Length; i++)
+        {
+            T comp = allComponents[i];
+            if (comp == null) continue;
+            if (!comp.gameObject.scene.IsValid()) continue; // Ignora prefabs de proyecto
+            if (comp.gameObject.name == targetName)
+                return comp;
+        }
+
+        return null;
     }
 
     private void RegisterUIListeners()
     {
+        RemoveUIListeners();
+
         if (volumeBackground != null)
             volumeBackground.onValueChanged.AddListener(ChangeVolumenBackground);
 
@@ -91,32 +197,6 @@ public class AudioManager : MonoBehaviour
             mute.onValueChanged.RemoveListener(OnMuteToggleChanged);
     }
 
-    private void RefreshUIReferences()
-    {
-        RemoveUIListeners();
-
-        // Busca los controles de la escena actual si quedaron destruidos o sin asignar
-        if (volumeBackground == null)
-        {
-            GameObject bgObj = GameObject.Find("BackgroundSlider");
-            if (bgObj != null) volumeBackground = bgObj.GetComponent<Slider>();
-        }
-
-        if (volumeFx == null)
-        {
-            GameObject fxObj = GameObject.Find("FxSlider");
-            if (fxObj != null) volumeFx = fxObj.GetComponent<Slider>();
-        }
-
-        if (mute == null)
-        {
-            GameObject muteObj = GameObject.Find("MuteToogle");
-            if (muteObj != null) mute = muteObj.GetComponent<Toggle>();
-        }
-
-        RegisterUIListeners();
-    }
-
     private void OnMuteToggleChanged(bool muted)
     {
         isMuted = muted;
@@ -136,7 +216,7 @@ public class AudioManager : MonoBehaviour
 
     public void ChangeVolumenBackground(float vol)
     {
-        if (!isMuted)
+        if (!isMuted && mixer != null)
             mixer.SetFloat("AudioBackground", vol);
 
         if (!isLoading) Save();
@@ -144,7 +224,7 @@ public class AudioManager : MonoBehaviour
 
     public void ChangeVolumenFx(float vol)
     {
-        if (!isMuted)
+        if (!isMuted && mixer != null)
             mixer.SetFloat("AudioFx", vol);
 
         if (!isLoading) Save();
@@ -152,6 +232,8 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyMixerVolumes()
     {
+        if (mixer == null) return;
+
         if (isMuted)
         {
             mixer.SetFloat("AudioBackground", -80f);
@@ -175,9 +257,9 @@ public class AudioManager : MonoBehaviour
         float fx = PlayerPrefs.GetFloat(FxVolumeKey, 0f);
         isMuted = PlayerPrefs.GetInt(MuteKey, 0) == 1;
 
-        if (volumeBackground != null) volumeBackground.value = bg;
-        if (volumeFx != null) volumeFx.value = fx;
-        if (mute != null) mute.isOn = isMuted;
+        if (volumeBackground != null) volumeBackground.SetValueWithoutNotify(bg);
+        if (volumeFx != null) volumeFx.SetValueWithoutNotify(fx);
+        if (mute != null) mute.SetIsOnWithoutNotify(isMuted);
 
         isLoading = false;
         ApplyMixerVolumes();

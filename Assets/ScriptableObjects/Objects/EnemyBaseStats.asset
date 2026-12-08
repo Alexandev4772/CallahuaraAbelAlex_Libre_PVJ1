@@ -18,3 +18,4 @@ MonoBehaviour:
   deteccionRangoEnemigo: 8
   deteccionAtaqueEnemigo: 2
   cadencia: 0
+  attackClip: {fileID: 8300000, guid: 3600962a673a6f24b9f9012fd8b6b0be, type: 3}

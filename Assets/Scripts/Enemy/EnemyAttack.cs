@@ -29,6 +29,9 @@ public class EnemyAttack : MonoBehaviour
         if (HealthSystem.instance != null && HealthSystem.instance.IsDead(gameObject))
             return;
 
+        if (GameManager.instance != null && GameManager.instance.CurrentState != GameState.Playing)
+            return;
+
         if (attackTimer > 0f)
             attackTimer -= Time.deltaTime;
 
@@ -46,12 +49,17 @@ public class EnemyAttack : MonoBehaviour
         if (target == null || stats == null || attackTimer > 0f)
             return;
 
+        if (GameManager.instance != null && GameManager.instance.CurrentState != GameState.Playing)
+            return;
+
         float cooldown = stats.cadencia > 0f ? 1f / stats.cadencia : 1f;
         attackTimer = cooldown;
         attackLockTimer = Mathf.Max(0.05f, attackAnimDuration);
 
         if (animator != null)
             animator.SetTrigger(AttackTriggerHash);
+
+        ActionManager.instance?.RaiseEnemyAttack(gameObject, stats.attackClip);
 
         if (!IsInAttackState())
         {

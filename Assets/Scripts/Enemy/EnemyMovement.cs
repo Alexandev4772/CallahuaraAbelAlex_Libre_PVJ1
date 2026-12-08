@@ -13,6 +13,9 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private float rotationSpeed = 25f;
 
+    [Header("Feedback Visual")]
+    [SerializeField] private SpriteRenderer alertSpriteRenderer;
+
     private NavMeshAgent agent;
     private EnemyAttack enemyAttack;
     private Transform playerTarget;
@@ -32,6 +35,8 @@ public class EnemyMovement : MonoBehaviour
 
         if (agent != null && stats != null)
             agent.speed = stats.velocidadEnemigo;
+
+        SetAlertVisible(false);
     }
 
     private void Start()
@@ -43,12 +48,24 @@ public class EnemyMovement : MonoBehaviour
     private void Update()
     {
         if (HealthSystem.instance != null && HealthSystem.instance.IsDead(gameObject))
+        {
+            SetAlertVisible(false);
             return;
+        }
+
+        if (GameManager.instance != null && GameManager.instance.CurrentState != GameState.Playing)
+        {
+            StopAgent();
+            SetChasing(false);
+            SetAlertVisible(false);
+            return;
+        }
 
         if (enemyAttack != null && enemyAttack.IsAttackLocked)
         {
             StopAgent();
             SetChasing(false);
+            SetAlertVisible(true);
             return;
         }
 
@@ -62,11 +79,21 @@ public class EnemyMovement : MonoBehaviour
                 agent.SetDestination(playerTarget.position);
             }
             SetChasing(true);
+            SetAlertVisible(true);
         }
         else
         {
             StopAgent();
             SetChasing(false);
+            SetAlertVisible(false);
+        }
+    }
+
+    private void SetAlertVisible(bool visible)
+    {
+        if (alertSpriteRenderer != null && alertSpriteRenderer.enabled != visible)
+        {
+            alertSpriteRenderer.enabled = visible;
         }
     }
 

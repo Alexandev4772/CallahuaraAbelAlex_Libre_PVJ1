@@ -51,6 +51,8 @@ public class PlayerAttack : MonoBehaviour
         if (animator != null)
             animator.SetTrigger(AttackTriggerHash);
 
+        ActionManager.instance?.RaisePlayerAttack(gameObject, stats.attackClip);
+
         if (!IsInAttackState())
         {
             DealDamageInFront();
@@ -60,7 +62,7 @@ public class PlayerAttack : MonoBehaviour
     private void DealDamageInFront()
     {
         hitTargets.Clear();
-        Vector3 center = transform.position + transform.forward * (attackRange * 0.5f) + Vector3.up * 1.1f;
+        Vector3 center = GetAttackCenter();
 
         Collider[] hits = Physics.OverlapSphere(center, attackRadius, enemyLayer, QueryTriggerInteraction.Collide);
         for (int i = 0; i < hits.Length; i++)

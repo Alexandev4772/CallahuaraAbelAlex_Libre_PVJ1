@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 3934610877795165320}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.79183, y: -0, z: 9.79058}
+  m_LocalPosition: {x: 0.39844, y: 1.7246, z: -0.03533}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -62,5 +62,5 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.25
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 72f6a9474f137194bb0832193ca63273, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: a5ef4d8cbaaa2684ab4164ce8007fd9d, type: 2}
   m_BuildHeightMesh: 0
