@@ -8,9 +8,9 @@ Breve subtítulo o frase descriptiva del juego.
 
 ## Capturas
 
-ReadmeContent/Menu.png
+<img src= "https://github.com/Alexandev4772/CallahuaraAbelAlex_Libre_PVJ1/blob/db4710dc75929a4e0a2d171e4667bfe37c744c09/ReadmeContent/Menu.png">
 
-ReadmeContent/Battle.png
+<img src= "https://github.com/Alexandev4772/CallahuaraAbelAlex_Libre_PVJ1/blob/db4710dc75929a4e0a2d171e4667bfe37c744c09/ReadmeContent/Battle.png">
 
 ## Descripción del Juego
 
