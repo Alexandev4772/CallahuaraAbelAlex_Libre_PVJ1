@@ -1436,7 +1436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8973768221533287717, guid: e923a2fdc83021245b50168320d2b135, type: 3}
       propertyPath: enemyPrefabsArray.Array.size
-      value: 9
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 8973768221533287717, guid: e923a2fdc83021245b50168320d2b135, type: 3}
       propertyPath: 'enemyPrefabsArray.Array.data[0]'
@@ -6393,7 +6393,7 @@ MonoBehaviour:
   targetTerrain: {fileID: 1603408577}
   playerTransform: {fileID: 1039479913}
   spawnInterval: 3
-  maxEnemies: 1
+  maxEnemies: 15
   maxPositionAttempts: 30
   areaSize: 250
   maxTerrainHeight: 1

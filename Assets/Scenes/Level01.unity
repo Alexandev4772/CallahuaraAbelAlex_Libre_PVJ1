@@ -1377,7 +1377,7 @@ MonoBehaviour:
   targetTerrain: {fileID: 1603408577}
   playerTransform: {fileID: 1039479913}
   spawnInterval: 3
-  maxEnemies: 2
+  maxEnemies: 10
   maxPositionAttempts: 30
   areaSize: 250
   maxTerrainHeight: 1
@@ -6635,7 +6635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3984885193437297408, guid: cc14b77fa50800a4890af7cc434abe2e, type: 3}
       propertyPath: maxEnemies
-      value: 2
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 3984885193437297408, guid: cc14b77fa50800a4890af7cc434abe2e, type: 3}
       propertyPath: targetTerrain
